@@ -7,7 +7,8 @@
 // Eight 21-byte payloads at offset 8: per channel 0..3 a baseline slot (a
 // default, a reset, or a reset followed by a default), then per channel a live
 // effect. A receiver applies all baseline slots, then all live slots.
-// Bytes 176..187 reserved zero; CRC32 at 188, little endian.
+// Byte 176: frame flags, FrameLinesInterleaved. Bytes 177..187 reserved zero.
+// CRC32 at 188, little endian.
 //
 // The same file is in libzedmd and in the PPUCDMD firmware. Keep both identical.
 struct ZeDMDLightPacket {
@@ -16,6 +17,12 @@ struct ZeDMDLightPacket {
   static constexpr uint8_t FlagDefault = 0x01;
   static constexpr uint8_t FlagReset = 0x02;
   static constexpr uint8_t AllChannels = 0xff;
+  // The frame before the trailer.
+  static constexpr unsigned FrameFlags = 176;
+  // Its lines came in the order 0, h/2, 1, h/2 + 1, ... for a frame of height
+  // h, so that lines r and r + h/2, which a panel scans together, arrive one
+  // after the other.
+  static constexpr uint8_t FrameLinesInterleaved = 0x01;
 
   uint8_t bytes[Size] = {};
   ZeDMDLightPacket() { memcpy(bytes, "LEFX", 4); bytes[4] = 1; }

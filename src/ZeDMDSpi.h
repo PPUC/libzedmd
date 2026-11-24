@@ -48,6 +48,9 @@ class ZeDMDSpi : public ZeDMDComm
   void SetFramePause(uint8_t pause) { m_framePause = pause; }
   void SetWidth(uint16_t width) { m_width = width; }
   void SetHeight(uint16_t height) { m_height = height; }
+  // Sends a frame's lines in the order 0, h/2, 1, h/2 + 1, ... and says so in
+  // its trailer (ZeDMDLightPacket::FrameLinesInterleaved).
+  void SetInterleavedLines(bool interleaved) { m_interleavedLines = interleaved; }
 
  protected:
   bool SendFrameWithEffects(const uint8_t* data, uint16_t size, const uint8_t* effects) override;
@@ -60,6 +63,7 @@ class ZeDMDSpi : public ZeDMDComm
 
   uint32_t m_speed = 72000000;  // 72MHz
   uint8_t m_framePause = 0;     // 0ms
+  bool m_interleavedLines = false;
   int m_fileDescriptor = -1;
   // A frame and its trailer, contiguous for one SPI transfer.
   std::vector<uint8_t> m_transferBuffer;

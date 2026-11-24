@@ -822,6 +822,8 @@ bool ZeDMD::OpenSpi(uint32_t speed, uint8_t framePause, uint16_t width, uint16_t
   return m_spi;
 }
 
+void ZeDMD::SetSpiInterleavedLines(bool enable) { m_pZeDMDSpi->SetInterleavedLines(enable); }
+
 void ZeDMD::ClearScreen()
 {
   ZeDMDComm* pActive = GetActiveZeDMD();

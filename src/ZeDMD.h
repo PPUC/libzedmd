@@ -138,6 +138,16 @@ class ZEDMDAPI ZeDMD
 
   bool OpenSpi(uint32_t speed, uint8_t framePause, uint16_t width, uint16_t height);
 
+  /** @brief Send SPI frames with interleaved lines
+   *
+   *  Sends the lines of each SPI frame in the order 0, h/2, 1, h/2 + 1, ...
+   *  and marks the frame as such in its trailer. A PPUC DMD then shows the
+   *  frame earlier, PWM panels in particular. Only for receivers that know
+   *  the flag; older firmware shows such frames scrambled. Off by default.
+   *  @param enable true to interleave the lines
+   */
+  void SetSpiInterleavedLines(bool enable);
+
   /** @brief Close connection to ZeDMD
    *
    *  Close connection to ZeDMD.

@@ -269,8 +269,28 @@ bool ZeDMDSpi::Transfer(const uint8_t* data, uint16_t size, const uint8_t* effec
     return false;
   }
   m_transferBuffer.resize(total);
-  memcpy(m_transferBuffer.data(), data, size);
-  memcpy(m_transferBuffer.data() + size, effects, ZeDMDLightPacket::Size);
+  const uint32_t lineBytes = uint32_t(m_width) * 2;
+  if (m_interleavedLines && m_height % 2 == 0 && size == lineBytes * m_height)
+  {
+    // Lines r and r + h/2, which a panel scans together, one after the other: the receiver can show a scan row as
+    // soon as both have arrived.
+    const uint16_t half = m_height / 2;
+    for (uint16_t line = 0; line < m_height; ++line)
+    {
+      const uint16_t y = line / 2 + (line % 2) * half;
+      memcpy(m_transferBuffer.data() + line * lineBytes, data + y * lineBytes, lineBytes);
+    }
+    ZeDMDLightPacket trailer;
+    memcpy(trailer.bytes, effects, ZeDMDLightPacket::Size);
+    trailer.bytes[ZeDMDLightPacket::FrameFlags] |= ZeDMDLightPacket::FrameLinesInterleaved;
+    trailer.Seal();
+    memcpy(m_transferBuffer.data() + size, trailer.bytes, ZeDMDLightPacket::Size);
+  }
+  else
+  {
+    memcpy(m_transferBuffer.data(), data, size);
+    memcpy(m_transferBuffer.data() + size, effects, ZeDMDLightPacket::Size);
+  }
 
   spi_ioc_transfer transfer{};
   transfer.tx_buf = reinterpret_cast<__u64>(m_transferBuffer.data());
